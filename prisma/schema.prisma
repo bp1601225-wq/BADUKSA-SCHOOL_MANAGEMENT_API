@@ -122,9 +122,59 @@ model School {
 
   users            User[]
   roles            SchoolRole[]
+  classes           SchoolClass[]
+admissions Admission[]
 
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
+}
+
+
+model Admission {
+  id               String   @id @default(cuid())
+
+  // Applicant information
+  applicantName    String
+  dateOfBirth      DateTime
+  gender           String
+
+  // Parent / Guardian information
+  parentName       String
+  parentPhone      String
+  parentEmail      String?
+
+  // Previous school
+  previousSchool   String?
+
+  // Class applying for (optional)
+  appliedClassId   String?
+  appliedClass     SchoolClass? @relation(fields: [appliedClassId], references: [id], onDelete: SetNull)
+
+  // Application information
+  applicationSource ApplicationSource @default(PUBLIC)
+  status            AdmissionStatus   @default(PENDING)
+
+  // School relationship
+  schoolId          String
+  school            School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([schoolId])
+  @@index([appliedClassId])
+  @@index([status])
+}
+
+enum ApplicationSource {
+  PUBLIC
+  SCHOOL
+}
+
+enum AdmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 model SchoolRole {
@@ -146,6 +196,9 @@ model SchoolRole {
   @@index([schoolId])
 }
 
+
+
+
 model Permission {
   id          String   @id @default(cuid())
   name        String
@@ -166,4 +219,21 @@ model RolePermission {
 
   @@id([roleId, permissionId])
   @@index([permissionId])
+}
+
+
+model SchoolClass {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  schoolId    String
+
+  school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+admissions Admission[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([schoolId, name])
+  @@index([schoolId])
 }

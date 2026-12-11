@@ -4,6 +4,8 @@ import { auth } from "./lib/auth";
 
 import { RegistrationRoutes } from "./routes/RegistrationRoutes";
 import UserRoutes from "./routes/UserRoutes";
+import { SchoolClassesRoutes } from "./routes/SchoolClassesRoutes";
+import AdmissionRoutes from "./routes/AdmissionRoutes";
 
 const app = express();
 const port = 3000;
@@ -21,7 +23,14 @@ app.all(
 
 // Application routes
 app.use(RegistrationRoutes);
+
+
 app.use(UserRoutes);
+
+app.use(SchoolClassesRoutes)
+
+app.use(AdmissionRoutes)
+
 
 // Home route
 app.get("/", (req, res) => {

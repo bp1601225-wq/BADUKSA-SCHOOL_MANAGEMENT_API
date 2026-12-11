@@ -1,7 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
   provider = "prisma-client"
@@ -12,18 +8,52 @@ datasource db {
   provider = "postgresql"
 }
 
+enum AccountType {
+  PLATFORM_ADMIN
+  SCHOOL_USER
+}
+
+enum SchoolType {
+  BASIC
+  SECONDARY
+  TERTIARY
+  INTERNATIONAL
+  VOCATIONAL
+  TECHNICAL
+  OTHER
+}
+
+enum SchoolStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
 model User {
-  id            String    @id
+  id            String      @id
   name          String
   email         String
-  emailVerified Boolean   @default(false)
+  emailVerified Boolean     @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  accountType   AccountType @default(SCHOOL_USER)
+
+  schoolId      String?
+  school        School?     @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+
+  roleId        String?
+  role          SchoolRole? @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  isActive      Boolean     @default(true)
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
   sessions      Session[]
   accounts      Account[]
 
   @@unique([email])
+  @@index([schoolId])
+  @@index([roleId])
   @@map("user")
 }
 
@@ -73,4 +103,67 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model School {
+  id               String       @id @default(cuid())
+  name             String
+  slug             String       @unique
+  email            String?
+  phone            String?
+  logo             String?
+  schoolType       SchoolType?
+  country          String?
+  region           String?
+  city             String?
+  address          String?
+  status           SchoolStatus @default(PENDING)
+  profileCompleted Boolean      @default(false)
+
+  users            User[]
+  roles            SchoolRole[]
+
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model SchoolRole {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  isSystem    Boolean  @default(false)
+
+  schoolId    String
+  school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  users       User[]
+  permissions RolePermission[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([schoolId, name])
+  @@index([schoolId])
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  name        String
+  key         String   @unique
+  description String?
+
+  roles       RolePermission[]
+
+  createdAt   DateTime @default(now())
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  role         SchoolRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
 }

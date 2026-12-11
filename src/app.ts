@@ -1,37 +1,33 @@
-import express from 'express';
-import path from 'path';
-import fs from 'fs'
+import express from "express";
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./lib/auth";
+
+import { RegistrationRoutes } from "./routes/RegistrationRoutes";
+import UserRoutes from "./routes/UserRoutes";
+
 const app = express();
 const port = 3000;
 
-// Serve static files from public
+// Serve static files
 app.use(express.static("src/public"));
 
+app.use(express.json());
+
+// Better Auth
+app.all(
+    `${process.env.BETTER_AUTH_BASE_PATH}/{*path}`,
+    toNodeHandler(auth)
+);
+
+// Application routes
+app.use(RegistrationRoutes);
+app.use(UserRoutes);
+
 // Home route
-app.get('/', (req, res) => {
-  res.send('Hello World!');
+app.get("/", (req, res) => {
+    res.send("Hello World!");
 });
 
-// donwload a file
-app.get('/download', (req, res) => {
-    const filepath = path.join(
-        process.cwd(),
-        'src',
-        'public',
-        'images',
-        'visibiliy.jpg'
-    );
-
-    res.download(filepath);
-});
-
-
-
-
-const imageDir = path.join(process.cwd(), 'src', 'public', 'images');
-
-console.log('Folder exists:', fs.existsSync(imageDir));
-console.log('Files inside:', fs.readdirSync(imageDir));
 app.listen(port, () => {
-  console.log(`BADUKSA API listening on port ${port}`);
+    console.log("BADUKSA API listening on port 3000");
 });

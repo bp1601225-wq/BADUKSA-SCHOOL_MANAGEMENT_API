@@ -89,7 +89,7 @@ export const UserService = {
           }
         }
       }
-    });
+    }); 
 
     // 2. Check if administrator exists
     if (!isAdmin) {

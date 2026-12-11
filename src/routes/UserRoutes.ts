@@ -9,4 +9,12 @@ UserRoutes.post(
   UserRegistrationController.SchoolAdminAccountController
 );
 
+
+UserRoutes.post("/create-accounts",
+    UserRegistrationController.CreateStaffAccounts
+)
+
+
+UserRoutes.post("/create-roles",UserRegistrationController.CreateRoles)
+
 export default UserRoutes;

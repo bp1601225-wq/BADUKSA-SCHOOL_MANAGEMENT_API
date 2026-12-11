@@ -2,6 +2,7 @@
 import Joi from "joi";
 
 export const CreateUserSchema = Joi.object({
+
   name: Joi.string().trim().required(),
 
   email: Joi.string().email().trim().required(),
@@ -21,6 +22,10 @@ export const CreateUserSchema = Joi.object({
 
 
 export const CreateStaffSchema = Joi.object({
+
+school_admin_id: Joi.string().trim().required(),
+
+
   name: Joi.string().trim().required(),
 
   email: Joi.string().email().trim().required(),

@@ -125,6 +125,8 @@ model School {
   classes           SchoolClass[]
 admissions Admission[]
 
+students Student[]
+
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 }
@@ -153,6 +155,9 @@ model Admission {
   // Application information
   applicationSource ApplicationSource @default(PUBLIC)
   status            AdmissionStatus   @default(PENDING)
+
+
+student Student?
 
   // School relationship
   schoolId          String
@@ -229,11 +234,82 @@ model SchoolClass {
   schoolId    String
 
   school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-admissions Admission[]
+  admissions Admission[]
+
+  students Student[]
+ 
+  studentHistory StudentClassHistory[]
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@unique([schoolId, name])
   @@index([schoolId])
+}
+
+
+// Students
+model Student {
+  id                  String   @id @default(cuid())
+  studentNumber       String
+
+  firstName           String?
+  middleName          String?
+  lastName            String?
+  dateOfBirth         DateTime?
+  gender              String?
+
+  parentName          String?
+  parentPhone         String?
+  parentEmail         String?
+  residentialAddress  String?
+
+  admissionId         String?  @unique
+  admission           Admission? @relation(fields: [admissionId], references: [id], onDelete: Restrict)
+
+  schoolId            String
+  school              School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  schoolClassId       String
+  schoolClass         SchoolClass @relation(fields: [schoolClassId], references: [id], onDelete: Restrict)
+
+  enrollmentDate      DateTime @default(now())
+  status              StudentStatus @default(ACTIVE)
+
+  classHistory        StudentClassHistory[]
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([schoolId, studentNumber])
+  @@index([schoolId])
+  @@index([schoolClassId])
+}
+
+
+model StudentClassHistory {
+  id            String   @id @default(cuid())
+
+  studentId     String
+  student       Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  schoolClassId String
+  schoolClass   SchoolClass @relation(fields: [schoolClassId], references: [id], onDelete: Restrict)
+
+  academicYear  String
+  startDate     DateTime @default(now())
+  endDate       DateTime?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([studentId])
+  @@index([schoolClassId])
+}
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+  GRADUATED
+  WITHDRAWN
 }

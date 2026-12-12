@@ -3,6 +3,17 @@ import { prisma } from "../lib/prisma";
 
 export const AdmissionServices = {
 
+  async GetAllAdmissions(schoolId:string){
+return prisma.admission.findMany({
+  where:{
+    schoolId
+  },
+
+  orderBy:{
+    createdAt:"desc"
+  }
+})
+    },
 
     async CreateAdmission(data: any) {
     const {
@@ -30,6 +41,7 @@ export const AdmissionServices = {
 
     // If a class was selected, check that it belongs to this school
     if (appliedClassId) {
+
       const schoolClass = await prisma.schoolClass.findFirst({
         where: {
           id: appliedClassId,
@@ -58,5 +70,161 @@ export const AdmissionServices = {
     });
 
     return admission;
+  },
+
+
+async ApproveAdmission(admissionId: string, schoolId: string) {
+
+  const admission = await prisma.admission.findFirst({
+    where: {
+      id: admissionId,
+      schoolId
+    }
+  });
+
+  if (!admission) {
+    throw new Error("Admission application not found.");
   }
+
+  if (admission.status !== "PENDING") {
+    throw new Error("This application has already been reviewed.");
+  }
+
+  return await prisma.admission.update({
+    where: {
+      id: admissionId
+    },
+    data: {
+      status: "APPROVED"
+    }
+  });
+},
+
+async RejectAdmission(admissionId: string, schoolId: string) {
+
+  const admission = await prisma.admission.findFirst({
+    where: {
+      id: admissionId,
+      schoolId
+    }
+  });
+
+  if (!admission) {
+    throw new Error("Admission application not found.");
+  }
+
+  if (admission.status !== "PENDING") {
+    throw new Error("This application has already been reviewed.");
+  }
+
+  return await prisma.admission.update({
+    where: {
+      id: admissionId
+    },
+    data: {
+      status: "REJECTED"
+    }
+  });
+},
+
+async StudentEnrollment(data: any) {
+  const { schoolId, admissionId, schoolClassId, academicYear } = data;
+
+  // 1. Check if admission exists and belongs to the school
+  const admission = await prisma.admission.findFirst({
+    where: {
+      id: admissionId,
+      schoolId
+    }
+  });
+
+  if (!admission) {
+    throw new Error("This admission record does not exist.");
+  }
+
+  // 2. Check admission status
+  if (admission.status !== "APPROVED") {
+    throw new Error("Only approved applicants can be enrolled.");
+  }
+
+  // 3. Check whether applicant is already enrolled
+  const existingStudent = await prisma.student.findUnique({
+    where: { admissionId }
+  });
+
+  if (existingStudent) {
+    throw new Error("This applicant has already been enrolled.");
+  }
+
+  // 4. Check whether class exists and belongs to the school
+  const isClassExists = await prisma.schoolClass.findFirst({
+    where: {
+      id: schoolClassId,
+      schoolId
+    }
+  });
+
+  if (!isClassExists) {
+    throw new Error("This class does not exist in this school.");
+  }
+
+  // 5. Generate student number
+  const currentYear = new Date().getFullYear();
+
+  const totalStudents = await prisma.student.count({
+    where: { schoolId }
+  });
+
+  const studentNumber = `BAD/${currentYear}/${String(totalStudents + 1).padStart(3, "0")}`;
+
+  // 6. Create student and class history in one transaction
+  const result = await prisma.$transaction(async (tx) => {
+
+    const nameParts = admission.applicantName.trim().split(/\s+/);
+
+    const student = await tx.student.create({
+      data: {
+        studentNumber,
+
+        firstName: nameParts[0],
+        middleName: nameParts.length > 2
+          ? nameParts.slice(1, -1).join(" ")
+          : null,
+        lastName: nameParts.length > 1
+          ? nameParts[nameParts.length - 1]
+          : null,
+
+        dateOfBirth: admission.dateOfBirth,
+        gender: admission.gender,
+
+        parentName: admission.parentName,
+        parentPhone: admission.parentPhone,
+        parentEmail: admission.parentEmail,
+
+        admissionId,
+        schoolId,
+        schoolClassId
+      }
+    });
+
+    const classRecord = await tx.studentClassHistory.create({
+      data: {
+        studentId: student.id,
+        schoolClassId,
+        academicYear,
+        startDate: new Date()
+      }
+    });
+
+    return {
+      student,
+      classRecord
+    };
+  });
+
+  return result;
+}
+
+
 };
+

@@ -6,6 +6,7 @@ import { RegistrationRoutes } from "./routes/RegistrationRoutes";
 import UserRoutes from "./routes/UserRoutes";
 import { SchoolClassesRoutes } from "./routes/SchoolClassesRoutes";
 import AdmissionRoutes from "./routes/AdmissionRoutes";
+import { StudentRoutes } from "./routes/StudentsRoutes";
 
 const app = express();
 const port = 3000;
@@ -31,6 +32,7 @@ app.use(SchoolClassesRoutes)
 
 app.use(AdmissionRoutes)
 
+app.use(StudentRoutes)
 
 // Home route
 app.get("/", (req, res) => {

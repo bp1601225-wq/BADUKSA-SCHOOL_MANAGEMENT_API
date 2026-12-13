@@ -6,6 +6,56 @@ import { StudentEnrollmentSchema } from "../validations/joi_student_schema";
 
 export const AdmissionController = {
 
+
+async GetAmissionByNameForApplicationControlle(req:Request, res:Response){
+
+try {
+    const SchoolName = req.query.SchoolName as string | undefined;
+
+
+  console.log(`school name os`, SchoolName)
+
+  const Results = await AdmissionServices.GetAmissionByNameForApplication(SchoolName)
+
+  return res.status(200).json({
+    message:"Shool Retreived succesfully",
+    data:Results
+  })
+
+} catch (error:any){
+  console.error(error)
+
+  return res.status(500).json({
+    message:"Failed to load schools",
+    error:error.message
+  })
+}
+
+},
+
+
+async GetSPublicSchoolById(req: Request, res: Response) {
+  try {
+    const schoolId = req.params.id as string;
+
+    const school = await AdmissionServices.GetSPublicSchoolById(schoolId);
+
+    return res.status(200).json({
+      message: "School retrieved successfully",
+      data: school
+    });
+
+  } catch (error: any) {
+    console.error(error);
+
+    return res.status(500).json({
+      message: "Failed to retrieve school.",
+      error: error.message
+    });
+  }
+},
+
+
   async GetAllAdmissionsController(req:Request, res:Response){
     try {
 

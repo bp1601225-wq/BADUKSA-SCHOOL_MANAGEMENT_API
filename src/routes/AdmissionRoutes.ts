@@ -6,6 +6,13 @@ const AdmissionRoutes = Router();
 
 AdmissionRoutes.post("/admissions", AdmissionController.CreateAdmission);
 
+AdmissionRoutes.get("/admissions-apply", AdmissionController.GetAmissionByNameForApplicationControlle);
+
+
+AdmissionRoutes.get(
+  "/school/:id",
+  AdmissionController.GetSPublicSchoolById
+);
 AdmissionRoutes.get(
   "/school-admissions",
   AdmissionController.GetAllAdmissionsController

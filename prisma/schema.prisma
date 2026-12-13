@@ -8,9 +8,23 @@ datasource db {
   provider = "postgresql"
 }
 
+// ENUMS
+
 enum AccountType {
   PLATFORM_ADMIN
   SCHOOL_USER
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  SCHOOL_ADMIN
+  HEAD_TEACHER
+  TEACHER
+  ACCOUNTANT
+  SECRETARY
+  LIBRARIAN
+  STORE_KEEPER
+  PARENT
 }
 
 enum SchoolType {
@@ -29,46 +43,63 @@ enum SchoolStatus {
   SUSPENDED
 }
 
+enum ApplicationSource {
+  PUBLIC
+  SCHOOL
+}
+
+enum AdmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+  GRADUATED
+  WITHDRAWN
+}
+
+// USER AND AUTHENTICATION MODELS
+
 model User {
   id            String      @id
   name          String
-  email         String
+  email         String      @unique
   emailVerified Boolean     @default(false)
   image         String?
   accountType   AccountType @default(SCHOOL_USER)
+  role          UserRole
 
   schoolId      String?
   school        School?     @relation(fields: [schoolId], references: [id], onDelete: Restrict)
 
-  roleId        String?
-  role          SchoolRole? @relation(fields: [roleId], references: [id], onDelete: Restrict)
-
   isActive      Boolean     @default(true)
-
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
 
   sessions      Session[]
   accounts      Account[]
 
-  @@unique([email])
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
   @@index([schoolId])
-  @@index([roleId])
+  @@index([role])
   @@map("user")
 }
 
 model Session {
   id        String   @id
   expiresAt DateTime
-  token     String
+  token     String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   ipAddress String?
   userAgent String?
+
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([token])
   @@index([userId])
   @@map("session")
 }
@@ -79,6 +110,7 @@ model Account {
   providerId            String
   userId                String
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   accessToken           String?
   refreshToken          String?
   idToken               String?
@@ -86,6 +118,7 @@ model Account {
   refreshTokenExpiresAt DateTime?
   scope                 String?
   password              String?
+
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 
@@ -105,6 +138,8 @@ model Verification {
   @@map("verification")
 }
 
+// SCHOOL MODEL
+
 model School {
   id               String       @id @default(cuid())
   name             String
@@ -121,16 +156,15 @@ model School {
   profileCompleted Boolean      @default(false)
 
   users            User[]
-  roles            SchoolRole[]
-  classes           SchoolClass[]
-admissions Admission[]
-
-students Student[]
+  classes          SchoolClass[]
+  admissions       Admission[]
+  students         Student[]
 
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 }
 
+// ADMISSION MODEL
 
 model Admission {
   id               String   @id @default(cuid())
@@ -148,7 +182,7 @@ model Admission {
   // Previous school
   previousSchool   String?
 
-  // Class applying for (optional)
+  // Class applying for
   appliedClassId   String?
   appliedClass     SchoolClass? @relation(fields: [appliedClassId], references: [id], onDelete: SetNull)
 
@@ -156,8 +190,7 @@ model Admission {
   applicationSource ApplicationSource @default(PUBLIC)
   status            AdmissionStatus   @default(PENDING)
 
-
-student Student?
+  student           Student?
 
   // School relationship
   schoolId          String
@@ -171,73 +204,18 @@ student Student?
   @@index([status])
 }
 
-enum ApplicationSource {
-  PUBLIC
-  SCHOOL
-}
-
-enum AdmissionStatus {
-  PENDING
-  APPROVED
-  REJECTED
-}
-
-model SchoolRole {
-  id          String   @id @default(cuid())
-  name        String
-  description String?
-  isSystem    Boolean  @default(false)
-
-  schoolId    String
-  school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-
-  users       User[]
-  permissions RolePermission[]
-
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@unique([schoolId, name])
-  @@index([schoolId])
-}
-
-
-
-
-model Permission {
-  id          String   @id @default(cuid())
-  name        String
-  key         String   @unique
-  description String?
-
-  roles       RolePermission[]
-
-  createdAt   DateTime @default(now())
-}
-
-model RolePermission {
-  roleId       String
-  permissionId String
-
-  role         SchoolRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
-  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
-
-  @@id([roleId, permissionId])
-  @@index([permissionId])
-}
-
+// SCHOOL CLASS MODEL
 
 model SchoolClass {
   id          String   @id @default(cuid())
   name        String
   description String?
+
   schoolId    String
-
   school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  admissions Admission[]
 
-  students Student[]
- 
+  admissions  Admission[]
+  students    Student[]
   studentHistory StudentClassHistory[]
 
   createdAt   DateTime @default(now())
@@ -247,8 +225,8 @@ model SchoolClass {
   @@index([schoolId])
 }
 
+// STUDENT MODEL
 
-// Students
 model Student {
   id                  String   @id @default(cuid())
   studentNumber       String
@@ -286,6 +264,7 @@ model Student {
   @@index([schoolClassId])
 }
 
+// STUDENT CLASS HISTORY
 
 model StudentClassHistory {
   id            String   @id @default(cuid())
@@ -305,11 +284,4 @@ model StudentClassHistory {
 
   @@index([studentId])
   @@index([schoolClassId])
-}
-
-enum StudentStatus {
-  ACTIVE
-  INACTIVE
-  GRADUATED
-  WITHDRAWN
 }

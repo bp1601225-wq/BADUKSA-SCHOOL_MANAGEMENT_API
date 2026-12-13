@@ -74,42 +74,42 @@ export const UserRegistrationController = {
   }
 },
 
-async CreateRoles(req: Request, res: Response) {
-  try {
+// async CreateRoles(req: Request, res: Response) {
+//   try {
 
-    const incomingData = req.body;
+//     const incomingData = req.body;
 
-    const { error, value } = CreateRoleSchema.validate(incomingData, {
-      abortEarly: false
-    });
+//     const { error, value } = CreateRoleSchema.validate(incomingData, {
+//       abortEarly: false
+//     });
 
-    if (error) {
-      return res.status(400).json({
-        message: "Failed to create role",
-        errors: error.details.map((err) => err.message)
-      });
-    }
+//     if (error) {
+//       return res.status(400).json({
+//         message: "Failed to create role",
+//         errors: error.details.map((err) => err.message)
+//       });
+//     }
 
-    // Call the service
-    const data = await UserService.CreateRole(value);
+//     // Call the service
+//     const data = await UserService.CreateRole(value);
 
-    // Return actual database record
-    return res.status(201).json({
-      message: "Role created successfully",
-      data
-    });
+//     // Return actual database record
+//     return res.status(201).json({
+//       message: "Role created successfully",
+//       data
+//     });
 
-  } catch (error: any) {
+//   } catch (error: any) {
 
-    console.log(error);
+//     console.log(error);
 
-    return res.status(500).json({
-      message: "Failed to create role",
-      error: error.message
-    });
+//     return res.status(500).json({
+//       message: "Failed to create role",
+//       error: error.message
+//     });
 
-  }
-}
+//   }
+// }
 
 
 };

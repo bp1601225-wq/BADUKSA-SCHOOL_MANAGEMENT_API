@@ -23,40 +23,44 @@ export const RegistrationController = {
     }
   },
 
-  async CreateRegistration(req: Request, res: Response) {
-    try {
-      const incomingData = req.body;
+async CreateRegistration(req: Request, res: Response) {
+  try {
+    const incomingData = {
+      ...req.body,
+      logo: req.file ? `/uploads/${req.file.filename}` : "",
+    };
 
+    console.log("Incoming data:", incomingData);
 
-console.log(`incoming data`, incomingData)
+    const { error, value } = RegisterSchema.validate(incomingData, {
+      abortEarly: false,
+    });
 
-      const { error, value } = RegisterSchema.validate(incomingData, {
-        abortEarly: false,
-      });
-
-      if (error) {
-        return res.status(400).json({
-          message: "Please check all required fields",
-          errors: error.details.map((item) => item.message),
-        });
-      }
-
-      const data = await RegistrationService.RegisterSchools(value);
-
-      return res.status(201).json({
-        message: "School registered successfully",
-        data,
-      });
-
-    } catch (error:any) {
-      console.error("CreateRegistration Error:", error);
-
-      return res.status(500).json({
-        message: "Failed to register school",
-        error:error.message
+    if (error) {
+      return res.status(400).json({
+        message: "Please check all required fields",
+        errors: error.details.map((item) => item.message),
       });
     }
-  },
+
+    const data = await RegistrationService.RegisterSchools(value);
+
+    return res.status(201).json({
+      message: "School registered successfully",
+      data,
+    });
+
+  } catch (error: any) {
+    console.error("CreateRegistration Error:", error);
+
+    return res.status(500).json({
+      message: "Failed to register school",
+      error: error.message,
+    });
+  }
+},
+
+
 
   async DeleteSchools(req: Request, res: Response){
  await RegistrationService.DeleteSchools()

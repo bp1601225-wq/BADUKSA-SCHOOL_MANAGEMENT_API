@@ -5,7 +5,7 @@ import { UserRegistrationController } from "../controllers/UsersController";
 const UserRoutes = Router();
 
 UserRoutes.post(
-  "/register",
+  "/school-admin-account",
   UserRegistrationController.SchoolAdminAccountController
 );
 
@@ -15,6 +15,6 @@ UserRoutes.post("/create-accounts",
 )
 
 
-UserRoutes.post("/create-roles",UserRegistrationController.CreateRoles)
+// UserRoutes.post("/create-roles",UserRegistrationController.CreateRoles)
 
 export default UserRoutes;

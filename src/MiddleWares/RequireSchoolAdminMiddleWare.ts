@@ -19,12 +19,12 @@ export const requireSchoolAdmin = async (
       where: {
         id: userId,
       },
-      include: {
-        role: true,
-      },
-    });
+      select:{
+        role: true,  
+      }
+      });
 
-    if (!user || user.role?.name !== "SCHOOL_ADMIN") {
+    if (!user || user.role !== "SCHOOL_ADMIN") {
       return res.status(403).json({
         message: "Acess denied, you are not required to perform this action",
       });

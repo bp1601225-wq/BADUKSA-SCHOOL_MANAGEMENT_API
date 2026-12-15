@@ -61,6 +61,30 @@ async CreateRegistration(req: Request, res: Response) {
 },
 
 
+async ClaimSchool(req: Request, res: Response) {
+  try {
+    const incomingData = req.body
+
+    const Data = await RegistrationService.ClaimSchool(incomingData)
+
+  
+return res.status(200).json({
+  message:"School Claimed Succesfully",
+  data:Data
+})
+
+
+  } catch (error: any) {
+    console.error("Claiming Error:", error);
+
+    return res.status(500).json({
+      // message: "Failed to claim school",
+      error: error.message,
+    });
+  }
+},
+
+
 
   async DeleteSchools(req: Request, res: Response){
  await RegistrationService.DeleteSchools()

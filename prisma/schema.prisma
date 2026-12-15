@@ -71,6 +71,8 @@ model User {
   image         String?
   accountType   AccountType @default(SCHOOL_USER)
   role          UserRole
+  
+
 
   schoolId      String?
   school        School?     @relation(fields: [schoolId], references: [id], onDelete: Restrict)
@@ -142,6 +144,7 @@ model Verification {
 
 model School {
   id               String       @id @default(cuid())
+  registrationNumber  String? @unique
   name             String
   slug             String       @unique
   email            String?
@@ -168,6 +171,8 @@ model School {
 
 model Admission {
   id               String   @id @default(cuid())
+
+applicationNumber String? @unique
 
   // Applicant information
   applicantName    String

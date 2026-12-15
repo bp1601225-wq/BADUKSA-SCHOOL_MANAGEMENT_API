@@ -4,9 +4,9 @@ import { AdmissionController } from "../controllers/AdmissionController";
 
 const AdmissionRoutes = Router();
 
-AdmissionRoutes.post("/admissions", AdmissionController.CreateAdmission);
+AdmissionRoutes.post("/apply-school-admissions", AdmissionController.CreateAdmission);
 
-AdmissionRoutes.get("/admissions-apply", AdmissionController.GetAmissionByNameForApplicationControlle);
+AdmissionRoutes.get("/load-all-schools-for-admissions", AdmissionController.GetAmissionByNameForApplicationControlle);
 
 
 AdmissionRoutes.get(
@@ -17,8 +17,8 @@ AdmissionRoutes.get(
   "/school-admissions",
   AdmissionController.GetAllAdmissionsController
 );
-export default AdmissionRoutes;
 
+AdmissionRoutes.get("/retrieve-details", AdmissionController.RetreiveApplicationDetailsSController)
 
 AdmissionRoutes.patch(
   "/admissions/:admissionId/approve",
@@ -34,3 +34,5 @@ AdmissionRoutes.post(
   "/enroll-students",
 AdmissionController.StudentEnrollment
 );
+
+export default AdmissionRoutes;

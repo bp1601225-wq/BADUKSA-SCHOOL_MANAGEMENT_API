@@ -14,6 +14,8 @@ export const requireAuth = async (
       headers: fromNodeHeaders(req.headers),
     });
 
+    console.log("Logged-in user:", session?.user);
+
     if (!session) {
       return res.status(401).json({
         message: "Authentication required. Please log in.",
@@ -23,7 +25,11 @@ export const requireAuth = async (
     const user = await prisma.user.findUnique({
       where: {
         id: session.user.id,
-      },
+      },select:{
+        name:true,
+        school:true,
+        isActive:true
+      }
     });
 
     if (!user || !user.isActive) {

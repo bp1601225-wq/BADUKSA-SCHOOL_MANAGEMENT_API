@@ -13,7 +13,7 @@ try {
     const SchoolName = req.query.SchoolName as string | undefined;
 
 
-  console.log(`school name os`, SchoolName)
+  console.log(`school name is`, SchoolName)
 
   const Results = await AdmissionServices.GetAmissionByNameForApplication(SchoolName)
 
@@ -192,8 +192,43 @@ async RejectAdmission(req: Request, res: Response) {
         error: error.message
       });
     }
-  }
+  },
 
+async RetreiveApplicationDetailsSController(req: Request, res: Response) {
+  try {
+    const ApplicationNumber = req.query.ApplicationNumber as string;
+
+    if (!ApplicationNumber) {
+      return res.status(400).json({
+        message: "Application Number required",
+      });
+    }
+
+    const Retrieval =
+      await AdmissionServices.RetreiveApplicationDetailsService(
+        ApplicationNumber
+      );
+
+    if (!Retrieval) {
+      return res.status(404).json({
+        message: "Application not found",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Application Retrieved Successfully",
+      data: Retrieval,
+    });
+
+  } catch (error: any) {
+    console.error(error);
+
+    return res.status(500).json({
+      message: "Network Error",
+      error: error.message,
+    });
+  }
+}
 };
 
 

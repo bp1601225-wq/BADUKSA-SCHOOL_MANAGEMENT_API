@@ -1,6 +1,7 @@
 
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "../lib/prisma";
+import { generateApplicationNumber } from "../../utils";
 
 export const AdmissionServices = {
 
@@ -72,6 +73,7 @@ return school
     })
   },
 
+  // Apply admission 
   async CreateAdmission(data: any) {
     const {
       schoolId,
@@ -89,6 +91,13 @@ return school
     const school = await prisma.school.findUnique({
       where: {
         id: schoolId
+      },
+
+      select:{
+        id:true,
+        name:true,
+        email:true,
+        phone:true
       }
     });
 
@@ -111,9 +120,12 @@ return school
       }
     }
 
+
+
     // Create the admission application
     const admission = await prisma.admission.create({
       data: {
+         applicationNumber: generateApplicationNumber(),
         applicantName,
         dateOfBirth,
         gender,
@@ -126,7 +138,14 @@ return school
       }
     });
 
-    return admission;
+
+
+    return {
+      ...admission,
+      schoolName:school.name,
+      schoolEmail:school.email,
+      SchoolPhone:school.phone
+    }
   },
 
 
@@ -281,6 +300,24 @@ return school
 
     return result;
   },
+
+async RetreiveApplicationDetailsService(ApplicationNumber: string) {
+  if (!ApplicationNumber) {
+    throw new Error("Application Number required");
+  }
+
+  return prisma.admission.findUnique({
+    where: {
+      applicationNumber: ApplicationNumber,
+    },
+    select: {
+      applicantName: true,
+      gender: true,
+      // dateOfBirth: true,
+      status: true,
+    },
+  });
+}
 
 
 

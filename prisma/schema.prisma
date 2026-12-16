@@ -173,6 +173,7 @@ model Admission {
   id               String   @id @default(cuid())
 
 applicationNumber String? @unique
+parentPinHash String?
 
   // Applicant information
   applicantName    String
@@ -180,6 +181,7 @@ applicationNumber String? @unique
   gender           String
 
   // Parent / Guardian information
+  parentAccessId  String? 
   parentName       String
   parentPhone      String
   parentEmail      String?
@@ -204,10 +206,13 @@ applicationNumber String? @unique
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
+// Parent RelationShip
+
   @@index([schoolId])
   @@index([appliedClassId])
   @@index([status])
 }
+
 
 // SCHOOL CLASS MODEL
 

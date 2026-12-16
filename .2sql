@@ -1,0 +1,155 @@
+# PostgreSQL Fresh VPS Database Setup
+
+## 1. Connect to VPS (Windows CMD)
+
+```bash
+ssh root@YOUR_VPS_IP
+```
+
+## 2. Enter PostgreSQL as administrator
+
+```bash
+sudo -u postgres psql
+```
+
+## 3. Create a database
+
+```sql
+CREATE DATABASE baduksa_practice;
+```
+
+## 4. Create an application login user
+
+```sql
+CREATE USER baduksa_app WITH LOGIN PASSWORD 'YOUR_STRONG_PASSWORD';
+```
+
+## 5. Grant database connection
+
+```sql
+GRANT CONNECT ON DATABASE baduksa_practice TO baduksa_app;
+```
+
+## 6. Connect to the database
+
+```sql
+\c baduksa_practice
+```
+
+## 7. Create schemas
+
+```sql
+CREATE SCHEMA school_management;
+CREATE SCHEMA admissions;
+```
+
+## 8. Grant schema permissions
+
+```sql
+GRANT USAGE, CREATE ON SCHEMA school_management TO baduksa_app;
+GRANT USAGE, CREATE ON SCHEMA admissions TO baduksa_app;
+```
+
+## 9. Grant CRUD permissions on existing tables
+
+```sql
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON ALL TABLES IN SCHEMA school_management
+TO baduksa_app;
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON ALL TABLES IN SCHEMA admissions
+TO baduksa_app;
+```
+
+## 10. Grant sequence permissions
+
+```sql
+GRANT USAGE, SELECT, UPDATE
+ON ALL SEQUENCES IN SCHEMA school_management
+TO baduksa_app;
+
+GRANT USAGE, SELECT, UPDATE
+ON ALL SEQUENCES IN SCHEMA admissions
+TO baduksa_app;
+```
+
+## 11. Configure default privileges for future objects
+
+Run as the role that will create the future tables (here, postgres):
+
+```sql
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres
+IN SCHEMA school_management
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO baduksa_app;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres
+IN SCHEMA admissions
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO baduksa_app;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres
+IN SCHEMA school_management
+GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO baduksa_app;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres
+IN SCHEMA admissions
+GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO baduksa_app;
+```
+
+## 12. Exit PostgreSQL
+
+```sql
+\q
+```
+
+## 13. Test application login
+
+```bash
+psql -U baduksa_app -d baduksa_practice -h localhost
+```
+
+Enter the password.
+
+## 14. Verify current user and database
+
+```sql
+SELECT current_user, current_database();
+```
+
+## 15. Useful PostgreSQL inspection commands
+
+```sql
+\du       -- List roles
+\du+      -- Detailed roles
+\l        -- List databases
+\dn       -- List schemas
+\dn+      -- Detailed schemas
+\dp       -- Table privileges
+\dt       -- List tables
+\ds       -- List sequences
+\conninfo -- Current connection
+\q        -- Exit PostgreSQL
+
+SELECT current_user;
+SELECT current_database();
+```
+
+## 16. Password management
+
+```sql
+ALTER USER baduksa_app WITH PASSWORD 'NEW_STRONG_PASSWORD';
+```
+
+## 17. Remove practice resources (only if intentionally resetting)
+
+```sql
+DROP DATABASE baduksa_practice;
+DROP USER baduksa_app;
+```
+
+**Security reminders:**
+- Never use the postgres superuser in your Node.js API.
+- Give each application its own database login.
+- Do not expose port 5432 publicly without a properly secured remote-access requirement.
+- Keep database backups.
+- Default privileges apply only to objects created by the specified owner role.

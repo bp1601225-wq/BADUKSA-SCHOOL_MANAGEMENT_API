@@ -1,7 +1,8 @@
 
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "../lib/prisma";
-import { generateApplicationNumber } from "../../utils";
+import { generateApplicationNumber, generateParentAccessId } from "../../utils";
+import argon2 from "argon2";
 
 export const AdmissionServices = {
 
@@ -126,6 +127,7 @@ return school
     const admission = await prisma.admission.create({
       data: {
          applicationNumber: generateApplicationNumber(),
+         parentAccessId:generateParentAccessId(),
         applicantName,
         dateOfBirth,
         gender,
@@ -317,8 +319,48 @@ async RetreiveApplicationDetailsService(ApplicationNumber: string) {
       status: true,
     },
   });
-}
+},
 
+// Creates a parent PIN
+async CreatesParentPinService(data: any) {
+
+  const admission = await prisma.admission.findFirst({
+    where: {
+      OR: [
+        { applicationNumber: data.AccessId },
+        { parentAccessId: data.AccessId },
+      ],
+    },
+    select: {
+      id: true,
+      parentName: true,
+      parentPinHash: true,
+    },
+  });
+
+  if (!admission) {
+    throw new Error(
+      "No such records exist. If you think this is a mistake, contact the school."
+    );
+  }
+
+  if (admission.parentPinHash) {
+    throw new Error(
+      "You are not allowed to create two PINs. A PIN has already been created for you."
+    );
+  }
+
+  const hashedPin = await argon2.hash(data.pinNumber);
+
+  return await prisma.admission.update({
+    where: {
+      id: admission.id,
+    },
+    data: {
+      parentPinHash: hashedPin,
+    },
+  });
+}
 
 
 
